@@ -37,11 +37,13 @@ from langchain.chat_models import init_chat_model
 # ═══ Default Models ══════════════════════════════════════════════════════════
 # Workshop default: Anthropic claude-haiku-4-5, fast and cost-effective.
 # Requires ANTHROPIC_API_KEY in .env
-model = init_chat_model("anthropic:claude-haiku-4-5", timeout=60, max_retries=2)
+# streaming=True keeps long responses (like a big write_file call) from hitting
+# the timeout: the reply arrives in chunks, so the connection never sits idle.
+model = init_chat_model("anthropic:claude-haiku-4-5", timeout=60, max_retries=2, streaming=True)
 
 # A more capable model for steps that need stronger reasoning
 strong_model = init_chat_model(
-    "anthropic:claude-sonnet-5-5", timeout=120, max_retries=2
+    "anthropic:claude-sonnet-5-5", timeout=120, max_retries=2, streaming=True
 )
 
 # ═══ Alternative Models (comment out default above, uncomment one below) ═════
