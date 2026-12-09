@@ -11,18 +11,17 @@ version = "0.1.0"
 requires-python = ">=3.11,<3.15"
 
 dependencies = [
-    "deepagents==0.7.0",
+    "deepagents==0.7.46",
     "langgraph>=1.0.0,<2.0",
     "langchain>=1.0.0,<2.0",
     "langchain-core>=1.6.11,<2.0",
     "langchain-anthropic>=1.5.1,<2.0",
     "langchain-openai>=1.4.1,<2.0",
-    "langgraph-cli[inmem]>=0.4.0",
+    "langgraph-cli[inmem]>=0.5.0",
     "python-dotenv",
-    "langsmith[sandbox]>=0.14.14,<0.15",
+    "langsmith[sandbox]>=0.16.8,<0.17",
     "langchain-ollama>=1.1.0",
     "langchain-community>=0.4.2",
-    "deepagents-code",
     "langchain-quickjs",
     "langchain-mcp-adapters>=0.3.2",
     "tavily-python",

@@ -6,8 +6,8 @@ history when the context window fills up.
 
 By default the trigger is 85% of the model's real context window (200k tokens
 for Claude Haiku 4.5), which is impractical to hit in a demo. This example
-overrides model.profile["max_input_tokens"] to a small value so summarization
-fires after a few turns.
+passes its own SummarizationMiddleware with a message-count trigger, so
+summarization fires after a few turns.
 
 Run:
     cd python && uv run ./m3/m3.1_summarization.py
@@ -16,20 +16,28 @@ Run:
 import asyncio
 
 from deepagents import create_deep_agent
+from deepagents.backends import StateBackend
+from deepagents.middleware import SummarizationMiddleware
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import MemorySaver
 
 from models import model
 
-# Shrink the reported context window so summarization triggers at ~595 tokens
-# (85% of 700) instead of the real threshold. Must use model object, not string.
-model.profile = {**model.profile, "max_input_tokens": 700}
+# Summarize once the model would see 5 or more messages, keeping the 2 most
+# recent. Passing a SummarizationMiddleware replaces the built-in one.
+summarization = SummarizationMiddleware(
+    model,
+    backend=StateBackend(),
+    trigger=("messages", 5),
+    keep=("messages", 2),
+)
 
 agent = create_deep_agent(
     model=model,
     checkpointer=MemorySaver(),
     system_prompt="You are a helpful assistant. Keep every response to one sentence.",
+    middleware=[summarization],
 )
 
 THREAD: RunnableConfig = {"configurable": {"thread_id": "demo"}}

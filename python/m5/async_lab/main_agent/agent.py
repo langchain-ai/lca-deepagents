@@ -15,8 +15,8 @@ RUN
     uv run langgraph dev
 Chat with it in the Studio window that opens. Ask it to run two analyses
 at once (e.g. by region and by product), then keep chatting, it should
-report two task_ids right away. From there you can update one task with
-new instructions, cancel the other, and check on what's left.
+confirm right away that both analyses started. From there you can update
+one task with new instructions, cancel the other, and check on what's left.
 """
 
 from deepagents import AsyncSubAgent, create_deep_agent

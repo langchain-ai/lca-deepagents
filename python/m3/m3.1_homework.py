@@ -7,7 +7,7 @@ conversation ONCE, past the 85% threshold. But summarization doesn't just
 fire once and stop: on a long enough conversation it fires again, and again
 each time it re-summarizes the previous summary plus whatever's new since,
 while the FULL evicted history keeps piling up in a single backend file at
-/conversation_history/{thread_id}.md. 
+/conversation_history/{session_id}.md.
 
 This homework asks you to build a conversation on a topic you pick that's 
 long enough to trigger summarization AT LEAST TWICE, then confirm two things: 
@@ -21,10 +21,9 @@ WHAT YOU FILL IN
     pick. Put an important detail in one of your first two turns, then keep
     talking about the topic for several more turns, and end with a turn
     that asks the agent to recall that early detail.
-  TODO 2: choose model.profile["max_input_tokens"] so summarization fires
-    at least twice before your last turn, not just once. Tune it by trial
-    and error, same as the lesson did with 700. Keep it in the low
-    thousands; much lower and the final recall fails.
+  TODO 2: choose TRIGGER_MESSAGES so summarization fires at least twice
+    before your last turn, not just once. Tune it by trial and error,
+    starting from the 5 the lesson used.
 
 RUN
   cd python
@@ -34,6 +33,8 @@ RUN
 import asyncio
 
 from deepagents import create_deep_agent
+from deepagents.backends import StateBackend
+from deepagents.middleware import SummarizationMiddleware
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import MemorySaver
@@ -69,29 +70,35 @@ def build_turns() -> list[str]:
 # ════════════════════════════════════════════════════════════════════════
 # TODO 2: Choose the summarization threshold.
 #
-# Lower model.profile["max_input_tokens"] to a value that makes
-# SummarizationMiddleware fire (at 85% of that number) AT LEAST TWICE
-# across your conversation from TODO 1, not just once. The lesson used 700
-# for a 5-turn demo that fired once; your number depends on how many turns
-# you wrote and how long they are.
+# Set TRIGGER_MESSAGES to the message count that makes SummarizationMiddleware
+# fire AT LEAST TWICE across your conversation from TODO 1, not just once.
+# Each turn adds two messages (yours and the agent's reply). The lesson used 5
+# for a 5-turn demo; your number depends on how many turns you wrote.
 #
-# Keep it in the low thousands; the filled copy uses 3000 for ten turns. Set
-# it much lower and summarization fires on nearly every turn, each summary
-# gets compacted away before the next one lands, and the final recall fails.
+# The filled copy uses 8 for ten turns. Set it very low and summarization
+# fires on nearly every turn, so most of what the model sees is summary.
 # ════════════════════════════════════════════════════════════════════════
 
-MAX_INPUT_TOKENS = None  # TODO 2: replace None with your chosen integer threshold
+TRIGGER_MESSAGES = None  # TODO 2: replace None with your chosen message count
 
-model.profile = {**model.profile, "max_input_tokens": MAX_INPUT_TOKENS}
+if TRIGGER_MESSAGES is None:
+    raise NotImplementedError("TODO 2: set TRIGGER_MESSAGES to an integer")
+
+summarization = SummarizationMiddleware(
+    model,
+    backend=StateBackend(),
+    trigger=("messages", TRIGGER_MESSAGES),
+    keep=("messages", 4),
+)
 
 agent = create_deep_agent(
     model=model,
     checkpointer=MemorySaver(),
     system_prompt="You are a helpful assistant. Keep every response to one sentence.",
+    middleware=[summarization],
 )
 
 THREAD: RunnableConfig = {"configurable": {"thread_id": "homework"}}
-HISTORY_PATH = f"/conversation_history/{THREAD['configurable']['thread_id']}.md"
 
 
 async def turn(message: str) -> str:
@@ -134,16 +141,19 @@ async def main() -> None:
     print(f"\nSummarization fired {event_count} time(s) across {len(turns)} turns.")
     if event_count < 2:
         print(
-            "That's fewer than 2. Lower MAX_INPUT_TOKENS, or add more turns/detail, "
+            "That's fewer than 2. Lower TRIGGER_MESSAGES, or add more turns, "
             "so it fires again before the conversation ends."
         )
 
     state = await agent.aget_state(THREAD)
-    history_file = state.values.get("files", {}).get(HISTORY_PATH)
+    # The history file is named after the summarization session, not the thread.
+    session_id = state.values.get("_summarization_session_id")
+    history_path = f"/conversation_history/{session_id}.md"
+    history_file = state.values.get("files", {}).get(history_path)
     if history_file:
         content = history_file["content"] if isinstance(history_file, dict) else history_file
         sections = content.count("## Summarized at")
-        print(f"\n--- {HISTORY_PATH} ({sections} section(s)) ---")
+        print(f"\n--- {history_path} ({sections} section(s)) ---")
         print(content)
 
 

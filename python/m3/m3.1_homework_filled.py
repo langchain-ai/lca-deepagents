@@ -6,6 +6,8 @@ possible answer, so yours might be different. Explore!"""
 import asyncio
 
 from deepagents import create_deep_agent
+from deepagents.backends import StateBackend
+from deepagents.middleware import SummarizationMiddleware
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import MemorySaver
@@ -30,18 +32,23 @@ def build_turns() -> list[str]:
 
 
 # TODO 2 filled in
-MAX_INPUT_TOKENS = 3000
+TRIGGER_MESSAGES = 8
 
-model.profile = {**model.profile, "max_input_tokens": MAX_INPUT_TOKENS}
+summarization = SummarizationMiddleware(
+    model,
+    backend=StateBackend(),
+    trigger=("messages", TRIGGER_MESSAGES),
+    keep=("messages", 4),
+)
 
 agent = create_deep_agent(
     model=model,
     checkpointer=MemorySaver(),
     system_prompt="You are a helpful assistant. Keep every response to one sentence.",
+    middleware=[summarization],
 )
 
 THREAD: RunnableConfig = {"configurable": {"thread_id": "homework"}}
-HISTORY_PATH = f"/conversation_history/{THREAD['configurable']['thread_id']}.md"
 
 
 async def turn(message: str) -> str:
@@ -84,16 +91,19 @@ async def main() -> None:
     print(f"\nSummarization fired {event_count} time(s) across {len(turns)} turns.")
     if event_count < 2:
         print(
-            "That's fewer than 2. Lower MAX_INPUT_TOKENS, or add more turns/detail, "
+            "That's fewer than 2. Lower TRIGGER_MESSAGES, or add more turns, "
             "so it fires again before the conversation ends."
         )
 
     state = await agent.aget_state(THREAD)
-    history_file = state.values.get("files", {}).get(HISTORY_PATH)
+    # The history file is named after the summarization session, not the thread.
+    session_id = state.values.get("_summarization_session_id")
+    history_path = f"/conversation_history/{session_id}.md"
+    history_file = state.values.get("files", {}).get(history_path)
     if history_file:
         content = history_file["content"] if isinstance(history_file, dict) else history_file
         sections = content.count("## Summarized at")
-        print(f"\n--- {HISTORY_PATH} ({sections} section(s)) ---")
+        print(f"\n--- {history_path} ({sections} section(s)) ---")
         print(content)
 
 
