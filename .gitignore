@@ -90,6 +90,9 @@ python/m4/homework_data/
 python/temp/
 typescript/m4/output/
 typescript/m4/homework_data/
+python/m2/recipe_box/
+typescript/m2/recipe_box/
+typescript/m3/m3.1_history/
 
 # Module 5 — runtime/generated artifacts
 .mcp.generated.json
