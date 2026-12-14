@@ -107,6 +107,12 @@ MODEL = model
 # docs.langchain.com/mcp is a public server.
 PLACEHOLDER_FACT = "No docs fact available. Base the verdict on the trait scores instead."
 
+# One event loop for every docs lookup. asyncio.run() would create and close a
+# new loop on each call, but the model keeps a cached async HTTP client tied to
+# the first loop, so the second judge's lookup could fail with
+# "RuntimeError: Event loop is closed".
+_DOCS_LOOP = asyncio.new_event_loop()
+
 
 async def _fetch_product_fact_async(product: str) -> str:
     try:
@@ -135,7 +141,7 @@ def fetch_product_fact(product: str) -> str:
     """Look up one grounded, factual sentence about the LangChain product
     you were matched with. Call this right after score_and_match, passing
     in the product name it returned."""
-    return asyncio.run(_fetch_product_fact_async(product))
+    return _DOCS_LOOP.run_until_complete(_fetch_product_fact_async(product))
 
 
 def build_user_prompt(answers: list[tuple[int, int, int]]) -> str:

@@ -196,8 +196,12 @@ MODEL = model  # TODO 5 (optional): e.g. MODEL = strong_model
 #   4. Return that sentence, stripped of extra whitespace.
 #
 # This tool must stay synchronous, so put the MCP/agent calls in a separate
-# `async def` helper (same shape as m1.6's `async def main(): ...`) and call
-# it with asyncio.run(...) from inside fetch_product_fact.
+# `async def` helper (same shape as m1.6's `async def main(): ...`). Create one
+# event loop at module level (`loop = asyncio.new_event_loop()`) and run the
+# helper on it with loop.run_until_complete(...) from inside
+# fetch_product_fact. Avoid asyncio.run(...) here: it closes its loop after
+# each call, and with several judges the second lookup can fail with
+# "RuntimeError: Event loop is closed".
 #
 # On any failure (no network, tool error), print the error and return
 # PLACEHOLDER_FACT so the practice stays runnable. The print is how you'll
