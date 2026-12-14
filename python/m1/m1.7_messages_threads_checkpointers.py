@@ -1,12 +1,12 @@
 from deepagents import create_deep_agent
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver
 
 from models import model
 
 agent = create_deep_agent(
     model=model,
-    checkpointer=MemorySaver(),
+    checkpointer=InMemorySaver(),
 )
 
 thread_a: RunnableConfig = {"configurable": {"thread_id": "m1-7-thread-a"}}

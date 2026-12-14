@@ -1,7 +1,7 @@
 from deepagents import create_deep_agent
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import tool
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from models import model
@@ -27,7 +27,7 @@ agent = create_deep_agent(
     tools=[send_email],
     system_prompt=SYSTEM_PROMPT,
     interrupt_on={"send_email": True},
-    checkpointer=MemorySaver(),
+    checkpointer=InMemorySaver(),
 )
 
 config: RunnableConfig = {"configurable": {"thread_id": "m1-8-hitl-demo"}}

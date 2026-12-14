@@ -7,16 +7,16 @@ thread_a remembers it and thread_b doesn't. This homework asks you to
 design your own multi-turn scenario and prove three things:
   1. that state persists within a thread across separate invoke() calls,
   2. that a different thread_id starts with no memory of it, and
-  3. that this persistence lives in the MemorySaver instance rather than
+  3. that this persistence lives in the InMemorySaver instance rather than
      the thread_id string itself, by asking a brand-new agent with its
-     own fresh MemorySaver the same question on thread_a's thread_id.
+     own fresh InMemorySaver the same question on thread_a's thread_id.
 
 WHAT YOU FILL IN
   TODO 1: pick your own topic/fact for the agent to remember, and set up
     two or more of your own thread configs (different thread_ids).
   TODO 2: run the turns that demonstrate persistence (same thread
     remembers), isolation (a different thread doesn't), and checkpointer
-    scope (a fresh MemorySaver on the same thread_id doesn't either).
+    scope (a fresh InMemorySaver on the same thread_id doesn't either).
 
 RUN
   cd python
@@ -28,13 +28,13 @@ import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 from deepagents import create_deep_agent
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver
 
 from models import model
 
 agent = create_deep_agent(
     model=model,
-    checkpointer=MemorySaver(),
+    checkpointer=InMemorySaver(),
 )
 
 
@@ -62,14 +62,14 @@ thread_b = None  # TODO 1: replace with your own thread config
 #   - In thread_b (a different thread_id), ask the same follow-up
 #     question with no prior context, and print the response. It should
 #     NOT know the fact from thread_a.
-#   - Build a SECOND agent with its own fresh MemorySaver(), and invoke it
+#   - Build a SECOND agent with its own fresh InMemorySaver(), and invoke it
 #     on thread_a's thread_id, asking the same follow-up question. Print
 #     the response and a line explaining why it doesn't know the fact
-#     even though the thread_id matches: memory lives in the MemorySaver
+#     even though the thread_id matches: memory lives in the InMemorySaver
 #     instance, not in the thread_id string alone.
 #
 # Example shape for the second agent (delete this and write your own):
-#   fresh_agent = create_deep_agent(model=model, checkpointer=MemorySaver())
+#   fresh_agent = create_deep_agent(model=model, checkpointer=InMemorySaver())
 #   result = fresh_agent.invoke(
 #       {"messages": [{"role": "user", "content": "..."}]},
 #       config=thread_a,

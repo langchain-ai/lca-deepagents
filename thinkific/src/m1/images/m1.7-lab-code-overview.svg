@@ -15,7 +15,7 @@
   <g font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">
     <text x="40.0" y="120" fill="#40668D">agent = create_deep_agent(</text>
     <text x="67.6" y="139" fill="#40668D">model=model,</text>
-    <text x="67.6" y="158" fill="#E3FF8F">checkpointer=MemorySaver(),</text>
+    <text x="67.6" y="158" fill="#E3FF8F">checkpointer=InMemorySaver(),</text>
     <text x="40.0" y="177" fill="#40668D">)</text>
     <text x="40.0" y="196" fill="#40668D"></text>
     <text x="40.0" y="215" fill="#7FC8FF">thread_a = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;...thread-a&quot;}}</text>

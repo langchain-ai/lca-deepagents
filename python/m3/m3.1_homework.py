@@ -37,7 +37,7 @@ from deepagents.backends import StateBackend
 from deepagents.middleware import SummarizationMiddleware
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver
 
 from models import model
 
@@ -93,7 +93,7 @@ summarization = SummarizationMiddleware(
 
 agent = create_deep_agent(
     model=model,
-    checkpointer=MemorySaver(),
+    checkpointer=InMemorySaver(),
     system_prompt="You are a helpful assistant. Keep every response to one sentence.",
     middleware=[summarization],
 )

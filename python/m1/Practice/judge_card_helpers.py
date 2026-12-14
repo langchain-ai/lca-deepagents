@@ -16,7 +16,7 @@ from pathlib import Path
 
 import questionary
 from langchain_core.tools import tool
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from deepagents import create_deep_agent
@@ -429,7 +429,7 @@ def run_judge(
         tools=tools,
         system_prompt=system_prompt,
         interrupt_on=interrupt_on,
-        checkpointer=MemorySaver(),
+        checkpointer=InMemorySaver(),
     )
     config = {"configurable": {"thread_id": f"{thread_prefix}-{judge_name}"}}
 

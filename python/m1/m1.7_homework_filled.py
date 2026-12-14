@@ -9,13 +9,13 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 from deepagents import create_deep_agent
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver
 
 from models import model
 
 agent = create_deep_agent(
     model=model,
-    checkpointer=MemorySaver(),
+    checkpointer=InMemorySaver(),
 )
 
 # TODO 1 filled in
@@ -48,9 +48,9 @@ def run_scenario():
     print("\nThread B, turn 1 (different thread, should NOT know):")
     print(result["messages"][-1].text)
 
-    # A brand-new agent with its own fresh MemorySaver has no history to
+    # A brand-new agent with its own fresh InMemorySaver has no history to
     # load, even reused on thread_a's exact thread_id.
-    fresh_agent = create_deep_agent(model=model, checkpointer=MemorySaver())
+    fresh_agent = create_deep_agent(model=model, checkpointer=InMemorySaver())
     result = fresh_agent.invoke(
         {"messages": [{"role": "user", "content": FACT_QUESTION}]},
         config=thread_a,
@@ -58,7 +58,7 @@ def run_scenario():
     print("\nFresh agent, thread_a's thread_id (should NOT know):")
     print(result["messages"][-1].text)
     print(
-        "Same thread_id, but a different MemorySaver instance has no record "
+        "Same thread_id, but a different InMemorySaver instance has no record "
         "of it: persistence is scoped to the checkpointer, not the thread_id "
         "string alone."
     )

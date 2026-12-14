@@ -11,7 +11,7 @@ from deepagents import create_deep_agent
 from langchain.agents.middleware import InterruptOnConfig
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import tool
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from models import model
@@ -40,7 +40,7 @@ agent = create_deep_agent(
     tools=[post_tweet],
     system_prompt=SYSTEM_PROMPT,
     interrupt_on=INTERRUPT_ON,
-    checkpointer=MemorySaver(),
+    checkpointer=InMemorySaver(),
 )
 
 config: RunnableConfig = {"configurable": {"thread_id": "m1-8-homework-demo"}}
