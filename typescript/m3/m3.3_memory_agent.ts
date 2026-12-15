@@ -43,13 +43,13 @@ await store.put(
   createFileData(`# Project Guidelines
 
 ## Code Style
-- All functions must have type annotations
-- Use f-strings for string formatting
-- Maximum line length is 88 characters
-- Use \`pathlib.Path\` for file operations, not \`os.path\`
+- All functions must have explicit return types
+- Use template literals for string formatting
+- Maximum line length is 100 characters
+- Use \`node:path\` (\`path.join\`) for file paths
 
 ## Workflow
-- Run tests with: \`uv run pytest\`
+- Run tests with: \`pnpm test\`
 - The CI pipeline runs on every push to \`main\`
 - Open a draft PR early so reviewers can follow along
 `)

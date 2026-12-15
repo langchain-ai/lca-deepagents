@@ -60,7 +60,7 @@
   <!-- Box 2: TOP-LEVEL AWAIT (PURPLE) -->
   <rect x="476" y="127" width="340" height="44" rx="6" fill="#0D1322" stroke="#7E65AE" stroke-width="1.5"/>
   <text x="487" y="146" font-size="12" font-weight="400" fill="#D5C3F7">TOP-LEVEL AWAIT</text>
-  <text x="487" y="162" font-size="11" fill="#B2DEFF">no factory fn — langgraphjs dev awaits this module</text>
+  <text x="487" y="162" font-size="11" fill="#B2DEFF">no factory fn; langgraphjs dev awaits this module</text>
 
   <!-- Box 3: MCP DISCOVERY (GREEN) -->
   <rect x="476" y="175" width="340" height="44" rx="6" fill="#0D1322" stroke="#6E8900" stroke-width="1.5"/>

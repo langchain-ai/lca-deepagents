@@ -10,7 +10,7 @@ import { model } from "../models.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DB_PATH = join(__dirname, "chinook.db");
-const db = new DatabaseSync(DB_PATH);
+const db = new DatabaseSync(DB_PATH, { readOnly: true });
 
 const SYSTEM_PROMPT = `You are a SQL analyst with access to the Chinook music store database.
 
