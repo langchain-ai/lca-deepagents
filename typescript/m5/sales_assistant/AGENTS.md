@@ -41,5 +41,5 @@ in a chat message instead; if you only ask in prose, nothing gets created.
 - Quote money must be exact — compute totals with the code interpreter, never by
   eyeballing. Get prices from chinook-analyst; never invent them.
 - Write finished deliverables (quotes ledger, newsletter, reports) under
-  `/outputs/`. Use dated file names for newsletters: `newsletter-YYYY-MM-DD.html`.
+  `/outputs/`.
 - If Gmail is unavailable, say so plainly and continue with what doesn't need it.

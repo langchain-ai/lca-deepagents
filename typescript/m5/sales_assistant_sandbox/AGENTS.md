@@ -44,9 +44,5 @@ in a chat message instead; if you only ask in prose, nothing gets created.
 - Quote money must be exact — compute totals with the code interpreter, never by
   eyeballing. Get prices from chinook-analyst; never invent them.
 - Write finished deliverables (quotes ledger, newsletter, reports) under
-  `/outputs/`. Newsletter file names carry both a full timestamp and the first 8
-  characters of the task ID (`newsletter-<timestamp>-<taskId first 8>.html`), so
-  regenerating later the same day never silently overwrites an earlier run, and
-  the same finished task is never saved twice. Your weekly-newsletter playbook
-  has the exact form.
+  `/outputs/`.
 - If Gmail is unavailable, say so plainly and continue with what doesn't need it.
